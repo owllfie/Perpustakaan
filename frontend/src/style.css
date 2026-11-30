@@ -41,9 +41,9 @@
   --radius-sm: 9px;
   --radius-lg: 20px;
 
-  --font-sans: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-serif: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   font-family: var(--font-sans);
   color: var(--text);
@@ -471,7 +471,7 @@ textarea { resize: vertical; }
 }
 
 .editorial-hero h1 em {
-  font-style: italic;
+  font-style: normal;
   color: var(--primary);
 }
 
