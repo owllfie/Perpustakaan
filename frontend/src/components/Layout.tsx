@@ -1,7 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useApiData } from '../hooks/useApi';
 import type { Role } from '../lib/api';
+import type { Notification } from '../lib/types';
 import { Loading } from './ui';
 
 type NavItem = { to: string; label: string; end?: boolean; permission?: string; group?: string };
@@ -23,6 +25,7 @@ const staffNav: NavItem[] = [
   { to: '/admin/audit-log', label: 'Audit Log', permission: 'audit.view', group: 'Administrasi' },
   { to: '/admin/manage-access', label: 'Kelola Akses', permission: 'access.manage', group: 'Administrasi' },
   { to: '/admin/tempat-sampah', label: 'Tempat Sampah', permission: 'trash.manage', group: 'Administrasi' },
+  { to: '/admin/notifikasi', label: 'Notifikasi', group: 'Administrasi' },
 ];
 
 const memberNav: NavItem[] = [
@@ -32,6 +35,7 @@ const memberNav: NavItem[] = [
   { to: '/anggota/riwayat', label: 'Riwayat', permission: 'member.loans', group: 'Menu Anggota' },
   { to: '/anggota/reservasi', label: 'Reservasi', permission: 'member.reservations', group: 'Menu Anggota' },
   { to: '/anggota/denda', label: 'Denda', permission: 'member.fines', group: 'Menu Anggota' },
+  { to: '/anggota/notifikasi', label: 'Notifikasi', group: 'Menu Anggota' },
 ];
 
 function BrandLogo() {
@@ -83,6 +87,8 @@ function NavIcon({ label }: { label: string }) {
       return <svg {...props}><rect x="3" y="11" width="18" height="11" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>;
     case 'Tempat Sampah':
       return <svg {...props}><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>;
+    case 'Notifikasi':
+      return <svg {...props}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>;
     default:
       return <svg {...props}><circle cx="12" cy="12" r="3" /></svg>;
   }
@@ -170,11 +176,17 @@ export function AppLayout({ scope }: { scope: 'member' | 'staff' }) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [now, setNow] = useState(() => new Date());
+  const { data: notifications } = useApiData<Notification[]>(user ? '/notifications' : null);
+  const unreadCount = (notifications ?? []).filter((item) => !item.readAt).length;
+  const notificationsPath = scope === 'staff' ? '/admin/notifikasi' : '/anggota/notifikasi';
+  const accountPath = scope === 'staff' ? '/admin/akun' : '/anggota/profil';
   const nav = (scope === 'staff' ? staffNav : memberNav).filter((item) => !item.permission || can(item.permission));
 
   const activeLabel = pathname === '/admin/peminjaman/buat'
     ? 'Buat Peminjaman'
-    : nav.find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))?.label ?? 'Dashboard';
+    : pathname === '/admin/akun'
+      ? 'Akun Saya'
+      : nav.find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`))?.label ?? 'Dashboard';
   const initials = (user?.name ?? 'P').split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
   const firstName = user?.name.split(' ')[0] ?? '';
   const timeLabel = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -230,7 +242,10 @@ export function AppLayout({ scope }: { scope: 'member' | 'staff' }) {
               {section.items.map((item) => (
                 <NavLink key={item.to} to={item.to} end={'end' in item ? item.end : false} onClick={closeSidebar}>
                   <span className="nav-icon" aria-hidden="true"><NavIcon label={item.label} /></span>
-                  {item.label}
+                  <span>{item.label}</span>
+                  {item.label === 'Notifikasi' && unreadCount > 0 && (
+                    <span className="nav-badge">{unreadCount > 99 ? '99+' : unreadCount}</span>
+                  )}
                 </NavLink>
               ))}
             </div>
@@ -250,6 +265,7 @@ export function AppLayout({ scope }: { scope: 'member' | 'staff' }) {
               {accountOpen && (
                 <div className="account-menu">
                   <div className="account-email">{user.email}</div>
+                  <Link to={accountPath} onClick={closeSidebar}>Akun &amp; Password</Link>
                   <Link to="/katalog" onClick={closeSidebar}>Katalog Publik</Link>
                   <button type="button" onClick={handleLogout}>Keluar</button>
                 </div>
@@ -270,6 +286,10 @@ export function AppLayout({ scope }: { scope: 'member' | 'staff' }) {
             <input id="global-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari katalog..." />
             {search && <button type="button" className="search-clear" aria-label="Bersihkan pencarian" onClick={() => setSearch('')}>×</button>}
           </form>
+          <Link to={notificationsPath} className="topbar-bell" title="Notifikasi" aria-label="Notifikasi">
+            <NavIcon label="Notifikasi" />
+            {unreadCount > 0 && <span className="topbar-bell-dot" aria-hidden="true" />}
+          </Link>
           <button type="button" className="topbar-refresh" title="Muat ulang halaman" aria-label="Muat ulang halaman" onClick={() => window.location.reload()}>⟳</button>
           <div className="topbar-clock">
             <strong>{timeLabel}</strong>

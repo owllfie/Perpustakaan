@@ -24,6 +24,7 @@ function LoanSelect({ id, caption, loans, value, onChange }: { id: string; capti
 
 function LoanItems({ loan, onChanged }: { loan: Loan; onChanged: () => void }) {
   const [message, setMessage] = useState('');
+  const [createdLoanId, setCreatedLoanId] = useState<number | null>(null);
   const [failure, setFailure] = useState('');
 
   async function renew(itemId: number) {
@@ -120,6 +121,7 @@ export function LoansPage() {
             </div>
             <div className="actions">
               <button type="button" className="secondary small-button" onClick={() => setSelectedId(null)}>Tutup detail</button>
+              <Link className="small-button" to={`/admin/peminjaman/${selectedLoan.id}/cetak`}>Cetak bukti</Link>
               {['ACTIVE', 'PARTIALLY_RETURNED'].includes(selectedLoan.status) && <Link className="small-button" to={`/admin/pengembalian?q=${selectedLoan.transactionCode}`}>Kembalikan</Link>}
             </div>
           </div>
@@ -143,6 +145,7 @@ export function LoanCreatePage() {
   const [selectedUnits, setSelectedUnits] = useState<{ copy: CopyWithBook; units: number }[]>([]);
   const [notes, setNotes] = useState('');
   const [message, setMessage] = useState('');
+  const [createdLoanId, setCreatedLoanId] = useState<number | null>(null);
   const [failure, setFailure] = useState('');
   const [saving, setSaving] = useState(false);
   const members = useApiData<Member[]>(`/members${qs({ q: membersQuery, status: 'ACTIVE', pageSize: 10 })}`);
@@ -162,11 +165,12 @@ export function LoanCreatePage() {
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!selectedMember || totalUnits === 0) { setFailure('Pilih anggota dan minimal satu unit eksemplar.'); return; }
-    setSaving(true); setMessage(''); setFailure('');
+    setSaving(true); setMessage(''); setCreatedLoanId(null); setFailure('');
     try {
       const copyIds = selectedUnits.flatMap(({ copy, units }) => Array.from({ length: units }, () => copy.id));
       const response = await api<Loan>('/loans', { method: 'POST', body: { memberId: selectedMember.id, copyIds, notes: notes || undefined } });
       setMessage(`Peminjaman ${response.data.transactionCode} berhasil dibuat.`);
+      setCreatedLoanId(response.data.id);
       setSelectedUnits([]); setNotes('');
     } catch (error) { setFailure(errorMessage(error)); } finally { setSaving(false); }
   }
@@ -174,7 +178,13 @@ export function LoanCreatePage() {
   return (
     <>
       <PageHeader title="Buat peminjaman" description="Pilih anggota aktif dan eksemplar yang tersedia. Sistem menghitung jatuh tempo dari pengaturan kebijakan." />
-      {message && <Alert kind="success">{message} <Link to="/admin/peminjaman">Buka daftar peminjaman</Link></Alert>}
+      {message && (
+        <Alert kind="success">
+          {message}{' '}
+          {createdLoanId && <Link to={`/admin/peminjaman/${createdLoanId}/cetak`}>Cetak bukti</Link>}{' '}
+          · <Link to="/admin/peminjaman">Buka daftar peminjaman</Link>
+        </Alert>
+      )}
       {failure && <Alert kind="danger">{failure}</Alert>}
       <form onSubmit={submit}>
         <section className="panel">
@@ -248,6 +258,7 @@ export function ReturnsPage() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [selections, setSelections] = useState<Record<number, string>>({});
   const [message, setMessage] = useState('');
+  const [createdLoanId, setCreatedLoanId] = useState<number | null>(null);
   const [failure, setFailure] = useState('');
   const [busy, setBusy] = useState<number | null>(null);
 

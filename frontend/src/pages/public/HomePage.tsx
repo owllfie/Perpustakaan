@@ -2,18 +2,41 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useApiData } from '../../hooks/useApi';
 import { useAuth } from '../../context/AuthContext';
-import type { Book, Category } from '../../lib/types';
+import type { Book } from '../../lib/types';
 import { BookCover } from '../../components/ui';
+
+type PublicOverview = {
+  library: {
+    name: string;
+    address: string | null;
+    phone: string | null;
+    email: string | null;
+  } | null;
+  stats: {
+    titles: number;
+    totalCopies: number;
+    availableCopies: number;
+    activeMembers: number;
+  };
+  latestBooks: Book[];
+  popularCategories: {
+    id: number;
+    name: string;
+    slug: string;
+    bookCount: number;
+  }[];
+};
 
 export function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [query, setQuery] = useState('');
-  const { data: newestBooks, meta } = useApiData<Book[]>('/books?sort=newest&pageSize=4');
-  const { data: categories } = useApiData<Category[]>('/categories');
+  const { data: overview } = useApiData<PublicOverview>('/public/overview');
 
-  const totalTitles = meta && typeof meta.totalItems === 'number' ? meta.totalItems : null;
-  const featuredBooks = newestBooks?.slice(0, 3) ?? [];
+  const libraryName = overview?.library?.name || 'Perpustakaan';
+  const latestBooks = overview?.latestBooks ?? [];
+  const featuredBooks = latestBooks.slice(0, 3);
+  const categories = overview?.popularCategories ?? [];
 
   function handleSearch(event: React.FormEvent) {
     event.preventDefault();
@@ -25,7 +48,7 @@ export function HomePage() {
     <main className="landing-page">
       <section className="editorial-hero">
         <div>
-          <span className="eyebrow">Sistem Informasi Perpustakaan</span>
+          <span className="eyebrow">{libraryName}</span>
           <h1>
             Temukan Pengetahuan dalam <em>Satu Ruang</em> Terbuka.
           </h1>
@@ -58,16 +81,16 @@ export function HomePage() {
 
           <div className="hero-metrics">
             <div className="hero-metric">
-              <strong>{totalTitles !== null ? totalTitles : '1.000+'}</strong>
-              <span>Judul koleksi tercatat</span>
+              <strong>{overview ? overview.stats.titles : '—'}</strong>
+              <span>Judul koleksi</span>
             </div>
             <div className="hero-metric">
-              <strong>{categories ? categories.length : '12+'}</strong>
-              <span>Kategori literatur</span>
+              <strong>{overview ? overview.stats.availableCopies : '—'}</strong>
+              <span>Eksemplar tersedia</span>
             </div>
             <div className="hero-metric">
-              <strong>Real-time</strong>
-              <span>Status ketersediaan rak</span>
+              <strong>{overview ? overview.stats.activeMembers : '—'}</strong>
+              <span>Anggota aktif</span>
             </div>
           </div>
         </div>
@@ -99,14 +122,18 @@ export function HomePage() {
           <div className="showcase-note">
             <div>
               <strong>Layanan Peminjaman &amp; Pengembalian</strong>
-              <small>Proses langsung di meja layanan dengan riwayat transaksi otomatis.</small>
+              <small>
+                {overview?.library?.address
+                  ? overview.library.address
+                  : 'Proses langsung di meja layanan dengan riwayat transaksi otomatis.'}
+              </small>
             </div>
             <Link to="/katalog" className="small-button">Lihat Semua →</Link>
           </div>
         </div>
       </section>
 
-      {categories && categories.length > 0 && (
+      {categories.length > 0 && (
         <section className="landing-section">
           <div className="section-heading">
             <div>
@@ -116,16 +143,17 @@ export function HomePage() {
             <Link to="/katalog">Semua kategori →</Link>
           </div>
           <div className="category-strip">
-            {categories.slice(0, 10).map((category) => (
+            {categories.map((category) => (
               <Link key={category.id} to={`/katalog?categoryId=${category.id}`} className="category-pill">
-                {category.name}
+                <span>{category.name}</span>
+                <small className="muted">({category.bookCount})</small>
               </Link>
             ))}
           </div>
         </section>
       )}
 
-      {newestBooks && newestBooks.length > 0 && (
+      {latestBooks.length > 0 && (
         <section className="landing-section">
           <div className="section-heading">
             <div>
@@ -135,7 +163,7 @@ export function HomePage() {
             <Link to="/katalog?sort=newest">Lihat selengkapnya →</Link>
           </div>
           <div className="book-grid">
-            {newestBooks.map((book) => (
+            {latestBooks.slice(0, 4).map((book) => (
               <Link className="book-card" key={book.id} to={`/buku/${book.id}`}>
                 <BookCover title={book.title} url={book.coverImageUrl} />
                 <div>
@@ -176,6 +204,14 @@ export function HomePage() {
             <p>Cek peminjaman aktif, riwayat bacaan, notifikasi, dan status denda langsung dari area anggota.</p>
           </article>
         </div>
+
+        {(overview?.library?.address || overview?.library?.phone || overview?.library?.email) && (
+          <div className="library-contact-bar">
+            {overview.library.address && <span><strong>Alamat:</strong> {overview.library.address}</span>}
+            {overview.library.phone && <span><strong>Telepon:</strong> {overview.library.phone}</span>}
+            {overview.library.email && <span><strong>Email:</strong> {overview.library.email}</span>}
+          </div>
+        )}
       </section>
     </main>
   );

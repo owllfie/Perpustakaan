@@ -29,6 +29,9 @@ import { StaffPage } from './pages/admin/StaffPage';
 import { AuditLogPage } from './pages/admin/AuditLogPage';
 import { TrashPage } from './pages/admin/TrashPage';
 import { ManageAccessPage } from './pages/admin/ManageAccessPage';
+import { NotificationsPage } from './pages/shared/NotificationsPage';
+import { AccountPage } from './pages/admin/AccountPage';
+import { LoanPrintPage } from './pages/admin/LoanPrintPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -73,9 +76,11 @@ function App() {
             <Route path="riwayat" element={<RequireAuth permission="member.loans"><MemberLoansPage history /></RequireAuth>} />
             <Route path="reservasi" element={<RequireAuth permission="member.reservations"><MemberReservationsPage /></RequireAuth>} />
             <Route path="denda" element={<RequireAuth permission="member.fines"><MemberFinesPage /></RequireAuth>} />
+            <Route path="notifikasi" element={<NotificationsPage />} />
           </Route>
 
           <Route path="/admin/laporan/cetak" element={<RequireAuth roles={['ADMIN', 'PETUGAS']} permission="reports.view"><ReportPrintPage /></RequireAuth>} />
+          <Route path="/admin/peminjaman/:id/cetak" element={<RequireAuth roles={['ADMIN', 'PETUGAS']} permission="loans.manage"><LoanPrintPage /></RequireAuth>} />
 
           <Route path="/admin" element={<RequireAuth roles={['ADMIN', 'PETUGAS']}><AppLayout scope="staff" /></RequireAuth>}>
             <Route index element={<Navigate to="dashboard" replace />} />
@@ -99,6 +104,8 @@ function App() {
             <Route path="audit-log" element={<RequireAuth roles={['ADMIN']} permission="audit.view"><AuditLogPage /></RequireAuth>} />
             <Route path="manage-access" element={<RequireAuth permission="access.manage"><ManageAccessPage /></RequireAuth>} />
             <Route path="tempat-sampah" element={<RequireAuth permission="trash.manage"><TrashPage /></RequireAuth>} />
+            <Route path="notifikasi" element={<NotificationsPage />} />
+            <Route path="akun" element={<AccountPage />} />
           </Route>
         </Routes>
       </AuthProvider>
