@@ -1,0 +1,1 @@
+ALTER TABLE `book_copies` ADD COLUMN `quantity` INT NOT NULL DEFAULT 1;

@@ -1,0 +1,11 @@
+node_modules/
+.tmp/
+dist/
+build/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+backup.sql
+.DS_Store

@@ -1,0 +1,10 @@
+node_modules
+.tmp
+dist
+build
+.env
+.git
+coverage
+*.log
+backup.sql
+perpustakaan_mysql
