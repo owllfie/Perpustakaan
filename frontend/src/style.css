@@ -1136,6 +1136,8 @@ textarea { resize: vertical; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table tbody tr { transition: background 0.12s ease; }
 .table tbody tr:hover { background: #faf8f4; }
+.table tbody tr.selected-row { background: var(--primary-soft); }
+.table tbody tr.selected-row:hover { background: var(--primary-soft); }
 .actions:not(td) { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
 .table td.actions { white-space: nowrap; }
 .table td.actions > *:not(.row-actions) + *:not(.row-actions) { margin-left: 0.4rem; }

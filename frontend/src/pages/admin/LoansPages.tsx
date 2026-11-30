@@ -202,15 +202,46 @@ export function LoanCreatePage() {
             <button type="button" className="secondary" onClick={() => setMembersQuery(memberSearch)}>Cari</button>
           </div>
           {members.loading && <Loading text="Memuat anggota..." />}
-          <div className="choice-list">
-            {members.data?.map((member) => (
-              <button type="button" key={member.id} className={`choice ${selectedMember?.id === member.id ? 'selected' : ''}`} onClick={() => setSelectedMember(member)}>
-                <strong>{member.user.name}</strong>
-                <span>{member.memberNumber} · {member.user.email}</span>
-                <Badge value={member.status} />
-              </button>
-            ))}
-          </div>
+          {!members.loading && members.data?.length === 0 && (
+            <EmptyState title="Anggota aktif tidak ditemukan" description="Coba ubah kata kunci pencarian anggota." />
+          )}
+          {members.data && members.data.length > 0 && (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Nomor Anggota</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {members.data.map((member) => {
+                    const isSelected = selectedMember?.id === member.id;
+                    return (
+                      <tr key={member.id} className={isSelected ? 'selected-row' : undefined}>
+                        <td><strong>{member.user.name}</strong></td>
+                        <td><code>{member.memberNumber}</code></td>
+                        <td>{member.user.email}</td>
+                        <td><Badge value={member.status} /></td>
+                        <td className="actions">
+                          <button
+                            type="button"
+                            className={`small ${isSelected ? '' : 'secondary'}`}
+                            onClick={() => setSelectedMember(member)}
+                          >
+                            {isSelected ? 'Dipilih' : 'Pilih'}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
           {selectedMember && <p className="muted">Dipilih: <strong>{selectedMember.user.name}</strong> ({selectedMember.memberNumber})</p>}
         </section>
 
@@ -221,25 +252,47 @@ export function LoanCreatePage() {
             <button type="button" className="secondary" onClick={() => setCopiesQuery(copySearch)}>Cari</button>
           </div>
           {copies.loading && <Loading text="Memuat eksemplar..." />}
-          <div className="choice-list">
-            {copies.data?.map((copy) => {
-              const available = copy.availableQty ?? copy.quantity;
-              const units = selectedUnits.find((item) => item.copy.id === copy.id)?.units ?? 0;
-              return (
-                <div key={copy.id} className={`choice ${units > 0 ? 'selected' : ''}`}>
-                  <strong>{copy.book.title}</strong>
-                  <span>{copy.barcode} · {copy.shelfLocation || 'Rak belum dicatat'}</span>
-                  <span>Tersedia {available} dari {copy.quantity} unit</span>
-                  <div className="qty-control">
-                    <button type="button" className="secondary small" disabled={units === 0} onClick={() => changeUnits(copy, -1)} aria-label={`Kurangi unit ${copy.barcode}`}>−</button>
-                    <span>{units} dipilih</span>
-                    <button type="button" className="secondary small" disabled={units >= available} onClick={() => changeUnits(copy, 1)} aria-label={`Tambah unit ${copy.barcode}`}>+</button>
-                  </div>
-                  <Badge value={copy.condition} />
-                </div>
-              );
-            })}
-          </div>
+          {!copies.loading && copies.data?.length === 0 && (
+            <EmptyState title="Eksemplar tersedia tidak ditemukan" description="Coba ubah kata kunci pencarian barcode atau judul buku." />
+          )}
+          {copies.data && copies.data.length > 0 && (
+            <div className="table-wrap">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Judul Buku</th>
+                    <th>Barcode</th>
+                    <th>Lokasi Rak</th>
+                    <th>Kondisi</th>
+                    <th>Tersedia</th>
+                    <th>Jumlah Dipilih</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {copies.data.map((copy) => {
+                    const available = copy.availableQty ?? copy.quantity;
+                    const units = selectedUnits.find((item) => item.copy.id === copy.id)?.units ?? 0;
+                    return (
+                      <tr key={copy.id} className={units > 0 ? 'selected-row' : undefined}>
+                        <td><strong>{copy.book.title}</strong></td>
+                        <td><code>{copy.barcode}</code></td>
+                        <td>{copy.shelfLocation || 'Rak belum dicatat'}</td>
+                        <td><Badge value={copy.condition} /></td>
+                        <td>{available} / {copy.quantity} unit</td>
+                        <td>
+                          <div className="qty-control">
+                            <button type="button" className="secondary small" disabled={units === 0} onClick={() => changeUnits(copy, -1)} aria-label={`Kurangi unit ${copy.barcode}`}>−</button>
+                            <span>{units} dipilih</span>
+                            <button type="button" className="secondary small" disabled={units >= available} onClick={() => changeUnits(copy, 1)} aria-label={`Tambah unit ${copy.barcode}`}>+</button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
           <p className="muted">{totalUnits} unit dari {selectedUnits.length} barcode dipilih.</p>
         </section>
 
