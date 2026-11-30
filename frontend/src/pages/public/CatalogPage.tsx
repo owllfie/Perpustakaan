@@ -1,13 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useApiData } from '../../hooks/useApi';
+import { useApiData, useDebouncedValue } from '../../hooks/useApi';
 import { qs } from '../../lib/api';
 import type { Author, Book, Category } from '../../lib/types';
 import { BookCover, EmptyState, Loading, Pagination, Alert } from '../../components/ui';
 
 export function CatalogPage() {
   const [params, setParams] = useSearchParams();
-  const [search, setSearch] = useState(params.get('q') ?? '');
+  const q = params.get('q') ?? '';
+  const [search, setSearch] = useState(q);
+  const debouncedSearch = useDebouncedValue(search, 200);
+  useEffect(() => setSearch(q), [q]);
+  useEffect(() => {
+    if (debouncedSearch !== q) update({ q: debouncedSearch });
+  }, [debouncedSearch]);
   const filters = {
     q: params.get('q') ?? '',
     categoryId: params.get('categoryId') ?? '',

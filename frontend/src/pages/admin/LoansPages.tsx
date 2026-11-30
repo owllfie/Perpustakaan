@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { useApiData } from '../../hooks/useApi';
+import { useApiData, useDebouncedValue } from '../../hooks/useApi';
 import { api, errorMessage, qs } from '../../lib/api';
 import { daysLate, formatDate, label } from '../../lib/format';
 import type { BookCopy, Loan, Member } from '../../lib/types';
@@ -62,7 +62,11 @@ export function LoansPage() {
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const [search, setSearch] = useState(q);
+  const debouncedSearch = useDebouncedValue(search, 200);
   useEffect(() => setSearch(q), [q]);
+  useEffect(() => {
+    if (debouncedSearch !== q) update({ q: debouncedSearch });
+  }, [debouncedSearch]);
   const status = params.get('status') ?? '';
   const pageSize = Number(params.get('pageSize') ?? 10);
   const listPath = `/loans${qs({ q, status, pageSize })}`;
@@ -139,8 +143,12 @@ type CopyWithBook = BookCopy & { book: { id: number; title: string; isbn?: strin
 export function LoanCreatePage() {
   const [memberSearch, setMemberSearch] = useState('');
   const [copySearch, setCopySearch] = useState('');
+  const debouncedMemberSearch = useDebouncedValue(memberSearch, 200);
+  const debouncedCopySearch = useDebouncedValue(copySearch, 200);
   const [membersQuery, setMembersQuery] = useState('');
   const [copiesQuery, setCopiesQuery] = useState('');
+  useEffect(() => { setMembersQuery(debouncedMemberSearch); }, [debouncedMemberSearch]);
+  useEffect(() => { setCopiesQuery(debouncedCopySearch); }, [debouncedCopySearch]);
   const [selectedMember, setSelectedMember] = useState<Member | null>(null);
   const [selectedUnits, setSelectedUnits] = useState<{ copy: CopyWithBook; units: number }[]>([]);
   const [notes, setNotes] = useState('');
@@ -251,7 +259,11 @@ export function ReturnsPage() {
   const status = params.get('status') ?? 'RETURNABLE';
   const pageSize = Number(params.get('pageSize') ?? 10);
   const [search, setSearch] = useState(q);
+  const debouncedSearch = useDebouncedValue(search, 200);
   useEffect(() => setSearch(q), [q]);
+  useEffect(() => {
+    if (debouncedSearch !== q) update({ q: debouncedSearch });
+  }, [debouncedSearch]);
   const statuses = status === 'RETURNABLE' ? 'ACTIVE,PARTIALLY_RETURNED' : status;
   const listPath = `/loans${qs({ statuses, q, pageSize })}`;
   const { data: loans, loading, error, reload } = useApiData<Loan[]>(listPath);

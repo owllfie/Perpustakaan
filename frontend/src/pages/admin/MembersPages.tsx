@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useApiData } from '../../hooks/useApi';
+import { useApiData, useDebouncedValue } from '../../hooks/useApi';
 import { api, clientMeta, errorMessage, qs, slicePage } from '../../lib/api';
 import { daysLate, formatDate, inputDate, label, money } from '../../lib/format';
 import type { Fine, Loan, Member, Reservation } from '../../lib/types';
@@ -33,9 +33,11 @@ function expiryPayload(value: string): string | null {
 
 export function MembersPage() {
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 200);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); setQuery(debouncedSearch); }, [debouncedSearch]);
   const { data, meta, loading, error, reload } = useApiData<Member[]>(`/members${qs({ q: query, status, page, pageSize: 10 })}`);
 
   const [showAdd, setShowAdd] = useState(false);

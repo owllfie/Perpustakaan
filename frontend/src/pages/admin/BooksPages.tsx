@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { useApiData } from '../../hooks/useApi';
+import { useApiData, useDebouncedValue } from '../../hooks/useApi';
 import { api, errorMessage, qs } from '../../lib/api';
 import { formatDate, label, money } from '../../lib/format';
 import type { Author, Book, BookCopy, Category } from '../../lib/types';
@@ -167,9 +167,11 @@ type BooksPageProps = { initialAdd?: boolean; initialDetailId?: number };
 
 export function BooksPage({ initialAdd = false, initialDetailId }: BooksPageProps = {}) {
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 200);
   const [query, setQuery] = useState('');
   const [availability, setAvailability] = useState('');
   const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); setQuery(debouncedSearch); }, [debouncedSearch]);
   const path = `/books${qs({ q: query, availability, page, pageSize: 10 })}`;
   const { data, meta, loading, error, reload } = useApiData<Book[]>(path);
 
@@ -408,9 +410,11 @@ function CopyDetailView({ copy, onClose }: { copy: CopyWithBook; onClose: () => 
 
 export function CopiesPage() {
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebouncedValue(search, 200);
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  useEffect(() => { setPage(1); setQuery(debouncedSearch); }, [debouncedSearch]);
   const { data, meta, loading, error, reload } = useApiData<CopyWithBook[]>(`/books/copies${qs({ q: query, status, page, pageSize: 10 })}`);
 
   const [editor, setEditor] = useState<CopyEditorState>(null);
