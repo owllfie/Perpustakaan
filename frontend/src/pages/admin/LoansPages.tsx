@@ -195,8 +195,9 @@ export function LoanCreatePage() {
       )}
       {failure && <Alert kind="danger">{failure}</Alert>}
       <form onSubmit={submit}>
-        <section className="panel">
-          <h2>1. Pilih anggota</h2>
+        <div className="loan-create-grid">
+          <section className="panel">
+            <h2>1. Pilih anggota</h2>
           <div className="inline-form">
             <div className="field grow"><label htmlFor="loan-member-search">Cari anggota aktif</label><input id="loan-member-search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Nomor anggota, nama, email..." /></div>
             <button type="button" className="secondary" onClick={() => setMembersQuery(memberSearch)}>Cari</button>
@@ -295,6 +296,7 @@ export function LoanCreatePage() {
           )}
           <p className="muted">{totalUnits} unit dari {selectedUnits.length} barcode dipilih.</p>
         </section>
+        </div>
 
         <section className="panel">
           <h2>3. Konfirmasi</h2>

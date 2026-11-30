@@ -1037,6 +1037,14 @@ textarea { resize: vertical; }
 
 /* Panels, Cards, Tables, Filter Bars */
 .split { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-top: 1.25rem; }
+.loan-create-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; align-items: start; margin-bottom: 1.25rem; }
+.loan-create-grid > .panel { margin-bottom: 0; min-width: 0; }
+.loan-create-grid .table { min-width: 0; }
+.loan-create-grid .table th, .loan-create-grid .table td { padding: 0.65rem 0.7rem; }
+
+@media (max-width: 1080px) {
+  .loan-create-grid { grid-template-columns: 1fr; }
+}
 
 .panel {
   background: var(--surface);
