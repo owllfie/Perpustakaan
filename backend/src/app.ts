@@ -16,8 +16,16 @@ import { usersRouter } from './modules/users/users.routes';
 import { accessRouter } from './modules/access/access.routes';
 import { errorHandler, notFound } from './middleware/errors';
 export const app = express();
+const frontendOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL ?? 'http://localhost:5173', credentials: true }));
+app.use(cors({
+  origin: frontendOrigins.length === 1 ? frontendOrigins[0] : frontendOrigins,
+  credentials: true,
+}));
 app.use(express.json());
 app.use(cookieParser());
 app.get('/api/v1/health', (_req, res) => res.json({ success: true, message: 'Layanan aktif.', data: { status: 'ok' }, meta: null }));
