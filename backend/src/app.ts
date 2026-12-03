@@ -16,6 +16,8 @@ import { usersRouter } from './modules/users/users.routes';
 import { accessRouter } from './modules/access/access.routes';
 import { errorHandler, notFound } from './middleware/errors';
 export const app = express();
+app.set('trust proxy', 1);
+
 const frontendOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
   .split(',')
   .map((origin) => origin.trim())

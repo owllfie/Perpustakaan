@@ -41,3 +41,15 @@ export async function permissionsFor(role: Role): Promise<string[]> {
 }
 
 export const sessionToken = (user: AuthUser) => jwt.sign(user, secret(), { expiresIn: '8h' });
+
+export function sessionCookieOptions() {
+  const secure = process.env.COOKIE_SECURE === 'true';
+  return {
+    httpOnly: true,
+    secure,
+    sameSite: (secure ? 'none' : 'lax') as 'none' | 'lax',
+    path: '/',
+    maxAge: 8 * 60 * 60 * 1000,
+  };
+}
+
