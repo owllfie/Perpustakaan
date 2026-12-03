@@ -34,3 +34,4 @@ app.use('/api/v1/access', accessRouter);
 app.use('/api/v1/books', booksRouter);
 app.use(notFound);
 app.use(errorHandler);
+export default app;
