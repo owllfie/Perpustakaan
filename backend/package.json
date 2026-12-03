@@ -14,7 +14,8 @@
     "db:seed": "prisma db seed",
     "db:seed:dummy": "bun prisma/seed-dummy.ts",
     "db:compact-dummy": "bun prisma/compact-dummy.ts",
-    "prisma:generate": "prisma generate"
+    "prisma:generate": "prisma generate",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/client": "^6.2.1",
