@@ -3,5 +3,9 @@
   "framework": "vite",
   "installCommand": "cd .. && bun install --filter=perpustakaan-frontend",
   "buildCommand": "bun run build",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "rewrites": [{
+    "source": "/api/v1/:path*",
+    "destination": "https://perpustakaan-inky.vercel.app/api/v1/:path*"
+  }]
 }

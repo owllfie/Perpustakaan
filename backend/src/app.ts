@@ -25,7 +25,10 @@ const frontendOrigins = (process.env.FRONTEND_URL ?? 'http://localhost:5173')
 
 app.use(helmet());
 app.use(cors({
-  origin: frontendOrigins.length === 1 ? frontendOrigins[0] : frontendOrigins,
+  origin: (origin, callback) => {
+    if (!origin || frontendOrigins.includes(origin)) callback(null, true);
+    else callback(new Error('Origin tidak diizinkan.'));
+  },
   credentials: true,
 }));
 app.use(express.json());
