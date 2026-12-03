@@ -2,7 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LoansPage, ReturnsPage } from './LoansPages';
+import { LoanCreatePage, LoansPage, ReturnsPage } from './LoansPages';
 
 const fetchMock = vi.fn();
 
@@ -82,5 +82,51 @@ describe('dropdown isi tabel peminjaman dan pengembalian', () => {
     render(<MemoryRouter initialEntries={['/admin/pengembalian?q=TRX-001']}><ReturnsPage /></MemoryRouter>);
     await waitFor(() => expect(screen.getByRole('button', { name: 'Catat pengembalian' })).toBeInTheDocument());
     expect(screen.getByLabelText('Transaksi pengembalian')).toHaveValue('1');
+  });
+});
+
+describe('form buat peminjaman', () => {
+  it('menampilkan anggota di kiri, eksemplar di kanan, dan ringkasan konfirmasi di bawah', async () => {
+    fetchMock.mockImplementation((url: string) => {
+      const target = String(url);
+      if (target.includes('/members')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            success: true,
+            message: '',
+            data: [{ id: 5, memberNumber: 'AGT-0005', status: 'ACTIVE', user: { name: 'Siti Aminah', email: 'siti@example.com' } }],
+            meta: null,
+          }),
+        } as Response);
+      }
+      if (target.includes('/books/copies')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          text: async () => JSON.stringify({
+            success: true,
+            message: '',
+            data: [{ id: 9, barcode: 'BK-0009', quantity: 2, availableQty: 2, condition: 'GOOD', shelfLocation: 'Rak A', book: { id: 3, title: 'Laskar Pelangi' } }],
+            meta: null,
+          }),
+        } as Response);
+      }
+      return respond([loan]);
+    });
+
+    const { container } = render(<MemoryRouter><LoanCreatePage /></MemoryRouter>);
+    expect(await screen.findByRole('heading', { name: '1. Pilih anggota' })).toBeInTheDocument();
+    const grid = container.querySelector('.loan-create-grid');
+    expect(grid?.children[0]).toHaveTextContent('1. Pilih anggota');
+    expect(grid?.children[1]).toHaveTextContent('2. Pilih eksemplar tersedia');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Pilih' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah unit BK-0009' }));
+
+    expect(screen.getByText('Siti Aminah (AGT-0005)')).toBeInTheDocument();
+    expect(screen.getAllByText('BK-0009').length).toBeGreaterThan(1);
+    expect(screen.getByRole('button', { name: 'Buat peminjaman' })).toBeEnabled();
   });
 });

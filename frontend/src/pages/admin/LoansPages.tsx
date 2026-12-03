@@ -198,52 +198,52 @@ export function LoanCreatePage() {
         <div className="loan-create-grid">
           <section className="panel">
             <h2>1. Pilih anggota</h2>
-          <div className="inline-form">
-            <div className="field grow"><label htmlFor="loan-member-search">Cari anggota aktif</label><input id="loan-member-search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Nomor anggota, nama, email..." /></div>
-            <button type="button" className="secondary" onClick={() => setMembersQuery(memberSearch)}>Cari</button>
-          </div>
-          {members.loading && <Loading text="Memuat anggota..." />}
-          {!members.loading && members.data?.length === 0 && (
-            <EmptyState title="Anggota aktif tidak ditemukan" description="Coba ubah kata kunci pencarian anggota." />
-          )}
-          {members.data && members.data.length > 0 && (
-            <div className="table-wrap">
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Nama</th>
-                    <th>Nomor Anggota</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {members.data.map((member) => {
-                    const isSelected = selectedMember?.id === member.id;
-                    return (
-                      <tr key={member.id} className={isSelected ? 'selected-row' : undefined}>
-                        <td><strong>{member.user.name}</strong></td>
-                        <td><code>{member.memberNumber}</code></td>
-                        <td>{member.user.email}</td>
-                        <td><Badge value={member.status} /></td>
-                        <td className="actions">
-                          <button
-                            type="button"
-                            className={`small ${isSelected ? '' : 'secondary'}`}
-                            onClick={() => setSelectedMember(member)}
-                          >
-                            {isSelected ? 'Dipilih' : 'Pilih'}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+            <div className="inline-form">
+              <div className="field grow"><label htmlFor="loan-member-search">Cari anggota aktif</label><input id="loan-member-search" value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)} placeholder="Nomor anggota, nama, email..." /></div>
+              <button type="button" className="secondary" onClick={() => setMembersQuery(memberSearch)}>Cari</button>
             </div>
-          )}
-          {selectedMember && <p className="muted">Dipilih: <strong>{selectedMember.user.name}</strong> ({selectedMember.memberNumber})</p>}
+            {members.loading && <Loading text="Memuat anggota..." />}
+            {!members.loading && members.data?.length === 0 && (
+              <EmptyState title="Anggota aktif tidak ditemukan" description="Coba ubah kata kunci pencarian anggota." />
+            )}
+            {members.data && members.data.length > 0 && (
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Nama</th>
+                      <th>Nomor Anggota</th>
+                      <th>Email</th>
+                      <th>Status</th>
+                      <th>Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {members.data.map((member) => {
+                      const isSelected = selectedMember?.id === member.id;
+                      return (
+                        <tr key={member.id} className={isSelected ? 'selected-row' : undefined}>
+                          <td><strong>{member.user.name}</strong></td>
+                          <td><code>{member.memberNumber}</code></td>
+                          <td>{member.user.email}</td>
+                          <td><Badge value={member.status} /></td>
+                          <td className="actions">
+                            <button
+                              type="button"
+                              className={`small ${isSelected ? '' : 'secondary'}`}
+                              onClick={() => setSelectedMember(member)}
+                            >
+                              {isSelected ? 'Dipilih' : 'Pilih'}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {selectedMember && <p className="muted">Dipilih: <strong>{selectedMember.user.name}</strong> ({selectedMember.memberNumber})</p>}
         </section>
 
         <section className="panel">
@@ -300,6 +300,44 @@ export function LoanCreatePage() {
 
         <section className="panel">
           <h2>3. Konfirmasi</h2>
+          <div className="confirmation-summary">
+            <div>
+              <span>Anggota</span>
+              <strong>{selectedMember ? `${selectedMember.user.name} (${selectedMember.memberNumber})` : 'Belum dipilih'}</strong>
+            </div>
+            <div>
+              <span>Total unit</span>
+              <strong>{totalUnits} unit</strong>
+            </div>
+          </div>
+          {selectedUnits.length > 0 ? (
+            <div className="table-wrap compact-table">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Judul Buku</th>
+                    <th>Barcode</th>
+                    <th>Jumlah</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {selectedUnits.map(({ copy, units }) => (
+                    <tr key={copy.id}>
+                      <td><strong>{copy.book.title}</strong></td>
+                      <td><code>{copy.barcode}</code></td>
+                      <td>{units} unit</td>
+                      <td className="actions">
+                        <button type="button" className="secondary small" onClick={() => changeUnits(copy, -units)}>Hapus</button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted">Belum ada eksemplar yang dipilih.</p>
+          )}
           <div className="field"><label htmlFor="loan-notes">Catatan (opsional)</label><textarea id="loan-notes" rows={2} value={notes} onChange={(event) => setNotes(event.target.value)} /></div>
           <button type="submit" disabled={saving || !selectedMember || totalUnits === 0}>{saving ? 'Memproses...' : 'Buat peminjaman'}</button>
         </section>

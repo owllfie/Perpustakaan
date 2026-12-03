@@ -1041,6 +1041,10 @@ textarea { resize: vertical; }
 .loan-create-grid > .panel { margin-bottom: 0; min-width: 0; }
 .loan-create-grid .table { min-width: 0; }
 .loan-create-grid .table th, .loan-create-grid .table td { padding: 0.65rem 0.7rem; }
+.confirmation-summary { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-bottom: 1rem; }
+.confirmation-summary > div { display: flex; flex-direction: column; gap: 0.2rem; }
+.confirmation-summary span { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.confirmation-summary strong { font-size: 0.95rem; }
 
 @media (max-width: 1080px) {
   .loan-create-grid { grid-template-columns: 1fr; }
