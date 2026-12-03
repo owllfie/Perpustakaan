@@ -48,7 +48,9 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     headers.set('Content-Type', 'application/json');
     body = JSON.stringify(options.body);
   }
-  const response = await fetch(`/api/v1${path}`, {
+  const API_URL = import.meta.env.VITE_API_URL;
+
+const response = await fetch(`${API_URL}/api/v1${path}`, {
     ...options,
     body,
     headers,
