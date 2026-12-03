@@ -5,6 +5,10 @@ export const notFound = (_req: any, res: any) => {
 };
 
 export const errorHandler: ErrorRequestHandler = (error, _req, res, _next) => {
-  console.error(error);
+  // Keep production diagnostics useful without logging request bodies,
+  // cookies, authorization headers, passwords, or connection strings.
+  const name = error instanceof Error ? error.name : 'UnknownError';
+  const message = error instanceof Error ? error.message : String(error);
+  console.error(`[api-error] ${name}: ${message}`);
   res.status(500).json({ success: false, message: 'Terjadi kesalahan pada server.', errors: [], data: null, meta: null });
 };

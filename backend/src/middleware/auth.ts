@@ -56,13 +56,10 @@ export const sessionToken = (user: AuthUser) => jwt.sign(user, secret(), { expir
 
 export function sessionCookieOptions() {
   const secure = process.env.COOKIE_SECURE === 'true' || process.env.NODE_ENV === 'production';
-  const sameSite = process.env.COOKIE_SAMESITE === 'lax' || process.env.COOKIE_SAMESITE === 'strict'
-    ? process.env.COOKIE_SAMESITE
-    : secure ? 'none' : 'lax';
   return {
     httpOnly: true,
     secure,
-    sameSite: sameSite as 'none' | 'lax' | 'strict',
+    sameSite: 'lax' as const,
     path: '/',
     maxAge: 8 * 60 * 60 * 1000,
   };
